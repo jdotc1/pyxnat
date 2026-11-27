@@ -10,6 +10,9 @@ on:
       - 'master'
       - 'bbrc'
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: '${{ matrix.os }}'
@@ -24,9 +27,12 @@ jobs:
         with:
           python-version: '${{ matrix.python-version }}'
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Checkout xnat-docker-compose
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           repository: jhuguetn/xnat-docker-compose
           ref: 1.8.10.5
           path: xnat-docker-compose
