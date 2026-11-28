@@ -2148,9 +2148,10 @@ class File(EObject, metaclass=ElementType):
         if DEBUG:
             print(("get_file:", dest))
 
-        with open(dest, 'wb') as f:
-            response = self._intf.get(self._uri, stream=True)
-            try:
+        response = self._intf.get(self._uri, stream=True)
+        try:
+            response.raise_for_status()
+            with open(dest, 'wb') as f:
                 count = 0
                 for chunk in response.iter_content(chunk_size=1024):
                     if chunk:  # filter out keep-alive new chunks
@@ -2160,10 +2161,8 @@ class File(EObject, metaclass=ElementType):
                             # flush the buffer every once in a while.
                             f.flush()
                 f.flush()  # and one last flush.
-            except Exception as e:
-                sys.stderr.write(e)
-            finally:
-                response.close()
+        finally:
+            response.close()
         return dest
 
     def get_copy(self, dest=None):
